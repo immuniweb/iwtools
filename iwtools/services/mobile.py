@@ -138,14 +138,20 @@ class Mobile:
         if self.quiet or logging.root.level == logging.DEBUG:
             response = self.wait_test_results(test_id)
         else:
-            loop = asyncio.get_event_loop()
-            loader = asyncio.ensure_future(
+            loop = asyncio.get_running_loop()
+            loader = asyncio.create_task(
                 self.test_loader(
                     "Mobile App Security Test in progress", "Test completed"
                 )
             )
-            response = await loop.run_in_executor(None, self.wait_test_results, test_id)
-            loader.cancel()
+            try:
+                response = await loop.run_in_executor(None, self.wait_test_results, test_id)
+            finally:
+                loader.cancel()
+                try:
+                    await loader
+                except asyncio.CancelledError:
+                    pass
 
         self.test_results = response
 
@@ -171,9 +177,7 @@ class Mobile:
                 break
 
             if "status" in task and "id" in task and task["status"] == "success":
-                loop = asyncio.get_event_loop()
-                response = loop.run_until_complete(self.watch(task["id"]))
-                loop.close()
+                response = asyncio.run(self.watch(task["id"]))
                 error = None
                 break
 
@@ -181,9 +185,7 @@ class Mobile:
                 response = self.get_result_by_test_id(task["id"])
 
                 if response["status"] in ["in_progress", "unprocessed", "doesnt_exist"]:
-                    loop = asyncio.get_event_loop()
-                    response = loop.run_until_complete(self.watch(task["id"]))
-                    loop.close()
+                    response = asyncio.run(self.watch(task["id"]))
                     error = None
                     break
 

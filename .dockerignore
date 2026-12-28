@@ -1,0 +1,12 @@
+.git/
+.idea/
+.vscode/
+
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+
+env/
+.venv/
+
+iwtools/tests/

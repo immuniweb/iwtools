@@ -144,10 +144,16 @@ class Websec:
         if self.quiet or logging.root.level == logging.DEBUG:
             response = self.wait_test_results(job_id)
         else:
-            loop = asyncio.get_event_loop()
-            loader = asyncio.ensure_future(self.test_loader('Website Security Test in progress', 'Test completed'))
-            response = await loop.run_in_executor(None, self.wait_test_results, job_id)
-            loader.cancel()
+            loop = asyncio.get_running_loop()
+            loader = asyncio.create_task(self.test_loader('Website Security Test in progress', 'Test completed'))
+            try:
+                response = await loop.run_in_executor(None, self.wait_test_results, job_id)
+            finally:
+                loader.cancel()
+                try:
+                    await loader
+                except asyncio.CancelledError:
+                    pass
 
         self.test_results = response
 
@@ -175,9 +181,7 @@ class Websec:
             raise Exception('Passed IP was not resolved')
 
         if response['status'] == 'test_started':
-            loop = asyncio.get_event_loop()
-            response = loop.run_until_complete(self.watch(response['job_id']))
-            loop.close()
+            response = asyncio.run(self.watch(response['job_id']))
 
         elif response['status'] == 'test_cached':
             logging.info(colored('Result was found in cache, preparing the report…\n', 'blue'))
@@ -202,7 +206,7 @@ class Websec:
 
         status_code = 4
 
-        parsed = re.search('^(.+) \[(\d+)\]$', highlight)
+        parsed = re.search(r'^(.+) \[(\d+)\]$', highlight)
 
         if parsed:
            status_code = int(parsed.group(2))

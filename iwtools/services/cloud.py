@@ -131,10 +131,16 @@ class Cloud:
         if self.quiet or logging.root.level == logging.DEBUG:
             response = self.wait_test_results()
         else:
-            loop = asyncio.get_event_loop()
-            loader = asyncio.ensure_future(self.test_loader("Cloud Security Test in progress", "Test completed"))
-            response = await loop.run_in_executor(None, self.wait_test_results)
-            loader.cancel()
+            loop = asyncio.get_running_loop()
+            loader = asyncio.create_task(self.test_loader("Cloud Security Test in progress", "Test completed"))
+            try:
+                response = await loop.run_in_executor(None, self.wait_test_results)
+            finally:
+                loader.cancel()
+                try:
+                    await loader
+                except asyncio.CancelledError:
+                    pass
 
         self.test_results = response
 
@@ -170,9 +176,7 @@ class Cloud:
                     raise Exception(error)
 
         if start_test_res and 'status' in start_test_res:
-            loop = asyncio.get_event_loop()
-            loop.run_until_complete(self.watch())
-            loop.close()
+            asyncio.run(self.watch())
             self.test_results = self.get_result()
 
         return self.test_results

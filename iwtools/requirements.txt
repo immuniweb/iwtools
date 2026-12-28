@@ -1,6 +1,6 @@
-certifi==2023.7.22
-charset-normalizer==3.0.1
-idna==3.4
-PyYAML==6.0.1
-requests==2.31.0
-urllib3==1.26.18
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.22
+PyYAML==6.0.5
+requests==2.34.2
+urllib3==2.8.1

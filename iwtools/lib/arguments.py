@@ -125,13 +125,13 @@ def parse_args():
                     " You can purchase an API key here: https://www.immuniweb.com/{}/api".format(args.type)
         argparser.error(error_txt)
 
-    if args.type == 'ssl' and not re.match('^[\w-]+\.[\w-]+((\.[\w-]+)+)?:\d+$', args.target):
+    if args.type == 'ssl' and not re.match(r'^[\w-]+\.[\w-]+((\.[\w-]+)+)?:\d+$', args.target):
         argparser.error('Target format should be "hostname:port" for SSL security test.')
 
-    if args.type == 'darkweb' and (is_ip(args.target) or not re.match('^[\w-]+\.[\w-]+((\.[\w-]+)+)?$', args.target)):
+    if args.type == 'darkweb' and (is_ip(args.target) or not re.match(r'^[\w-]+\.[\w-]+((\.[\w-]+)+)?$', args.target)):
         argparser.error('Target format should be domain for dark web exposure test.')
 
-    if args.type == 'cloud' and (is_ip(args.target) or not re.match('^[\w-]+\.[\w-]+((\.[\w-]+)+)?$', args.target)):
+    if args.type == 'cloud' and (is_ip(args.target) or not re.match(r'^[\w-]+\.[\w-]+((\.[\w-]+)+)?$', args.target)):
         argparser.error('Target format should be domain for cloud security test.')
 
     if args.type == 'websec' and '.' not in args.target:

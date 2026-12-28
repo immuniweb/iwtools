@@ -3,6 +3,25 @@
 Simple CLI interface to leverage [ImmuniWeb® Community Edition](https://www.immuniweb.com/free/) free tools in CI/CD 
 pipelines and DevOps.
 
+## Docker Runtime
+
+The Docker image is based on Python 3.12 and Alpine Linux.
+The application runs as a non-root user.
+
+## Building the Docker Image
+
+Build the image from the repository root:
+
+```sh
+docker build --pull --no-cache -t iwtools:local .
+```
+
+Verify the CLI:
+
+```sh
+docker run --rm iwtools:local --help
+```
+
 ## Usage
 
 ### Email Security Test
@@ -13,7 +32,7 @@ Test your email server security, encryption, configurations and privacy:
 docker run immuniweb/iwtools email immuniweb.com
 ```
 
-#### Main features:
+#### Email Security Test Features
 
 - Email Server Security Test
 - Email Server Encryption Test
@@ -30,7 +49,7 @@ Test your website security vulnerabilities, privacy issues, GDPR and PCI DSS com
 docker run immuniweb/iwtools websec https://www.immuniweb.com
 ```
 
-#### Main features:
+#### Website Security Test Features
 
 - Web Software Detection
 - Website Vulnerability Scan
@@ -61,7 +80,7 @@ Published mobile app check:
 docker run immuniweb/iwtools mobile https://play.google.com/store/apps/details?id=com.app.my
 ```
 
-#### Main features:
+#### Mobile App Security Test Features
 
 - iOS App Security Test
 - Android App Security Test
@@ -78,7 +97,7 @@ Discover your data leaks on the Dark Web and get your cyber threat exposure repo
 docker run immuniweb/iwtools darkweb www.immuniweb.com
 ```
 
-#### Main features:
+#### Dark Web and Threat Exposure Test Features
 
 - Dark Web Exposure Monitoring
 - Phishing & Scam Websites Detection
@@ -103,7 +122,7 @@ Mail Server check:
 docker run immuniweb/iwtools ssl immuniweb.com:25
 ```
 
-#### Main features:
+#### SSL Security Test Features
 
 - Web Server SSL/TLS Security
 - Email Server SSL/TLS Security
@@ -133,13 +152,13 @@ If the name of the configuration file is different from the default `config/emai
 docker run --volume /{path-to-config}/:/app/config/ immuniweb/iwtools websec https://www.immuniweb.com -p -cfg config/websec-new.yaml
 ```
 
-Curretly only `yaml` and `json` formats are supported.
+Currently only `yaml` and `json` formats are supported.
 [List of parameters](https://github.com/immuniweb/iwtools/blob/main/CONFIG.md) that can be configured.
 
 The docker's Exit Code can return one of these 4 status codes:
 - 0 - all checks have passed successfully.
-- 1 - an error occured.
-- 2 - an error occured in the input data.
+- 1 - an error occurred.
+- 2 - an error occurred in the input data.
 - 3 - at least one of the checks has failed.
 
 ### API key's utilization
@@ -149,12 +168,12 @@ or by mounting volume, which will contain a file with the key.
 In this case, you will need to use `--api-keyfile API_KEYFILE` parameter.
 
 ```sh
- docker run --volume /{path-to-key-folder}/:/app/config/ immuniweb/iwtools websec https://www.immuniweb.com -p -r --api-keyfile config/api-key.txt
+docker run --volume /{path-to-key-folder}/:/app/config/ immuniweb/iwtools websec https://www.immuniweb.com -p -r --api-keyfile config/api-key.txt
 ```
 
 Command line options: [documentation](https://github.com/immuniweb/iwtools/blob/main/CLI.md)
 Read more: [ImmuniWeb® Community Edition](https://www.immuniweb.com/free/)
 
 This software is provided "as is" without any warranty of any kind.
-By using this software you agree to the Terms of Service: https://www.immuniweb.com/pages/legal.html
-By using this software you accept the Privacy Policy: https://www.immuniweb.com/pages/privacy.html
+By using this software, you agree to the [Terms of Service](https://www.immuniweb.com/pages/legal.html).
+By using this software, you accept the [Privacy Policy](https://www.immuniweb.com/pages/privacy.html).
